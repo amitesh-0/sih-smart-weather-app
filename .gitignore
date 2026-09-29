@@ -1,0 +1,102 @@
+# ==========================================
+# JavaScript / Node.js / Web Frameworks
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# Build and output directories
+dist/
+build/
+out/
+.next/
+.nuxt/
+.svelte-kit/
+.astro/
+coverage/
+*.tsbuildinfo
+
+# ==========================================
+# Python
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments
+venv/
+.venv/
+env/
+ENV/
+
+# Build & packaging
+*.egg-info/
+dist/
+build/
+
+# ==========================================
+# Other Common Languages (Go, Rust, C/C++, Java)
+# ==========================================
+# Go
+/bin/
+*.exe
+
+# Rust
+/target/
+
+# C / C++
+*.o
+*.obj
+*.exe
+*.dll
+*.dylib
+
+# Java / Kotlin
+*.class
+*.jar
+*.war
+*.ear
+target/
+
+# ==========================================
+# Secrets, Configs & Local Database
+# ==========================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+*.sqlite3
+*.db
+
+# ==========================================
+# IDEs & Code Editors
+# ==========================================
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# ==========================================
+# Operating System Files
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini

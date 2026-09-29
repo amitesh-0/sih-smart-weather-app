@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  weather-db:
+    image: postgis/postgis:15-3.3
+    container_name: weather_postgis
+    environment:
+      POSTGRES_USER: weather_admin
+      POSTGRES_PASSWORD: supersecretpassword
+      POSTGRES_DB: weather_platform
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./init_db:/docker-entrypoint-initdb.d
+
+  redis-cache:
+    image: redis:7-alpine
+    container_name: weather_redis
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: weather_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  postgis_data:

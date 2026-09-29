@@ -1,0 +1,125 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgis/postgis:15-3.3
+    container_name: weather_postgis
+    environment:
+      POSTGRES_USER: weather_admin
+      POSTGRES_PASSWORD: supersecretpassword
+      POSTGRES_DB: weather_platform
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./database/init_db:/docker-entrypoint-initdb.d
+
+  redis:
+    image: redis:7-alpine
+    container_name: weather_redis
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: weather_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+  backend-api:
+    build: ./database
+    container_name: weather_backend_api
+    restart: on-failure
+    ports:
+      - "3001:3000"
+    environment:
+      DB_USER: weather_admin
+      DB_PASSWORD: supersecretpassword
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: weather_platform
+      REDIS_URL: redis://redis:6379
+      RABBITMQ_URL: amqp://rabbitmq
+      PORT: 3000
+    depends_on:
+      - postgres
+      - redis
+      - rabbitmq
+
+  backend-worker:
+    build: ./database
+    container_name: weather_backend_worker
+    restart: on-failure
+    command: ["node", "worker.js"]
+    environment:
+      DB_USER: weather_admin
+      DB_PASSWORD: supersecretpassword
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: weather_platform
+      RABBITMQ_URL: amqp://rabbitmq
+    depends_on:
+      - postgres
+      - rabbitmq
+
+  ai-summary:
+    build: ./ai-summary
+    container_name: weather_ai_summary
+    ports:
+      - "8000:8000"
+
+  ai-worker:
+    build: ./database
+    container_name: weather_ai_worker
+    restart: on-failure
+    command: ["node", "ai_worker.js"]
+    environment:
+      DB_USER: weather_admin
+      DB_PASSWORD: supersecretpassword
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: weather_platform
+      AI_SUMMARY_URL: http://ai-summary:8000
+    depends_on:
+      - postgres
+      - ai-summary
+
+  data-seed:
+    build: ./database
+    container_name: weather_data_seed
+    restart: on-failure
+    command: ["node", "ingest_bluesky_to_db.js"]
+    environment:
+      DB_USER: weather_admin
+      DB_PASSWORD: supersecretpassword
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: weather_platform
+    volumes:
+      - ./weather-ingestion-test:/weather-ingestion-test
+    depends_on:
+      - postgres
+
+  dashboard:
+    build: ./weather-analytics-dashboard
+    container_name: weather_dashboard
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:3001/api/admin
+    depends_on:
+      - backend-api
+
+  map:
+    build: ./prototype-map
+    container_name: weather_map
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:3001
+    depends_on:
+      - backend-api
+
+volumes:
+  postgis_data:

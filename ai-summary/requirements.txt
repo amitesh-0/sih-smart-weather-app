@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic
+spacy
+requests
+transformers
+sentence_transformers
+scikit-learn
